@@ -15,10 +15,11 @@
 [delta]
 	navigate = true
 
-# gh comes from mise, hence no absolute path
+# gh comes from mise. The shim, because git also runs from processes that never
+# read rc.zsh (GUI clients, launchd), and there plain gh is not on PATH.
 [credential "https://github.com"]
 	helper =
-	helper = !gh auth git-credential
+	helper = !~/.local/share/mise/shims/gh auth git-credential
 [credential "https://gist.github.com"]
 	helper =
-	helper = !gh auth git-credential
+	helper = !~/.local/share/mise/shims/gh auth git-credential

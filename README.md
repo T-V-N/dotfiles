@@ -100,8 +100,9 @@ their own:
   a safe channel; the tools come from `[tools]`, the keys never do
 - the first launch of Docker Desktop — it will ask for system permissions
 
-To check that everything lined up: `mise bootstrap status` — every line there
-should read `installed`/`applied`. That covers the declarative parts only; the
+To check that everything lined up: `mise bootstrap status` — no line there should
+read `missing`. That covers the declarative parts only, and for a cask it shows the
+recorded version, not the app's (see "Commands"); the
 hand-made half of this list is checked by `mise doctor project`, which probes
 the `gh` and `glab` logins and prints a hint for
 whatever is still missing.
@@ -161,7 +162,8 @@ is a mise command.
 
 `mise upgrade` is only half an update: it walks `[tools]` and stops there, and
 `[bootstrap.packages]` describes the machine at bootstrap time rather than
-tracking it afterwards. `mise run upgrade` is the one that updates both halves.
+tracking it afterwards. `mise run upgrade` is the one that updates both halves,
+apart from the apps that update themselves.
 
 It calls Homebrew *and* `mise bootstrap packages upgrade`, because a cask is
 owned by whichever of the two installed it and neither reads the other's
@@ -171,6 +173,17 @@ declines the ones brew did. The visible symptom is that `brew doctor` reports
 "invalid metadata" for mise's casks while `mise bootstrap packages status` calls
 brew's "missing" — chasing one clean breaks the other, and the applications
 themselves are fine either way.
+
+Neither of them replaces an app that updates itself: brew skips casks with
+`auto_updates`, and with `adopt = true` mise records the cask's version for whatever
+bundle it found under that name. So `mise bootstrap status` can show a version the app
+does not have. If the real one lags, `brew reinstall --cask --force <cask>` replaces it.
+If the two are far apart, compare `CFBundleIdentifier` first: an adopted bundle can be
+another program with the same file name, as `telegram-desktop` is for `telegram`.
+
+The task stops at its first failed step, so one broken package in `brew upgrade` also
+skips `mise bootstrap packages upgrade`. The usual culprits are a cask whose app is gone
+and a formula from an untrusted tap. Fix or remove it, then run the task again.
 
 CI ([`.github/workflows/main.yml`](.github/workflows/main.yml)) runs
 `mise bootstrap --dry-run` on `macos-latest` and then the very same
@@ -237,7 +250,7 @@ directories on `fpath` before `compinit`: the one misecompsync writes and
 | `[bootstrap.user]` | Login shell |
 | `[bootstrap.hooks.pre-packages]` | Installs Homebrew on macOS before the `brew:` packages |
 | `[doctor.checks.*]` | Probes for the accounts the repo cannot install — run by `mise doctor project` |
-| `[tasks.upgrade]` | Updates both halves of the machine — `mise upgrade` for `[tools]`, `brew upgrade` for everything Homebrew owns |
+| `[tasks.upgrade]` | Updates both halves of the machine — `mise upgrade` for `[tools]`, `brew upgrade` for everything Homebrew owns. Apps that update themselves are left to it |
 | `[tasks.lint]` in `.mise.toml` | `actionlint`, `taplo`, `typos` and `gitleaks` — the same task locally and in CI. Project-level on purpose: a task in this file would be global |
 
 `~/.config/mise` is a symlink to `home/.config/mise` (made by `make install`, or by `--config-dir` above), so the tools are

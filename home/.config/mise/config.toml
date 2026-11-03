@@ -158,7 +158,8 @@ run = 'command -v brew >/dev/null 2>&1 || [ -x /opt/homebrew/bin/brew ] || [ -x 
 
 # Several GUI apps (Telegram, WhatsApp, Zoom) were installed by
 # hand and sit in /Applications without a brew receipt. adopt takes such an
-# existing bundle under management instead of installing over it.
+# existing bundle under management instead of installing over it. It records the
+# cask's version, not the bundle's, so status can be ahead of the app; see the README.
 [bootstrap.brew]
 adopt = true
 # Write Homebrew's cask metadata for casks that mise installs, so brew outdated,

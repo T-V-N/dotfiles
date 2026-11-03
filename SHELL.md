@@ -131,7 +131,7 @@
 mise ls                        # что стоит и откуда
 mise use -g tool@latest        # добавить тул в глобальный конфиг
 mise upgrade                   # обновить только тулы
-mise run upgrade               # обновить всё: тулы и brew
+mise run upgrade               # обновить тулы и brew, приложения с автообновлением обновляются сами
 mise bootstrap status          # состояние всех деклараций
 mise doctor project            # проверка gh и glab
 mise run clean                 # почистить docker, brew, кэши
@@ -153,6 +153,8 @@ mise run clean                 # почистить docker, brew, кэши
 | `ls` выглядит по-старому | в `~/.zshrc` не подключён `rc.zsh`: должна быть строка `source ~/.config/zsh/rc.zsh` |
 | приглашение рисуется дважды или странно | в `~/.zshrc` остался старый oh-my-zsh, оставьте там только строку с `rc.zsh`. На машине с готовым `.zshrc` mise лишь дописывает эту строку в конец |
 | автоскрытие Dock не включилось | `killall Dock` |
+| приложение старое, а `mise bootstrap status` пишет `installed` | статус читает запись, а не само приложение: `brew reinstall --cask --force имя`. Если версии очень разные, проверьте, та ли это программа: `defaults read /Applications/Имя.app/Contents/Info.plist CFBundleIdentifier` |
+| `mise run upgrade` пишет `task failed` | один упавший пакет останавливает следующие шаги: найдите `Error:` выше, почините или удалите пакет и запустите снова |
 
 ## 8. Как это менять
 
