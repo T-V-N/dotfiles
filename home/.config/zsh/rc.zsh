@@ -7,7 +7,8 @@
 # fallback for processes that never run `mise activate` — GUI apps, launchd —
 # because inside this shell activate resolves the tools to their real paths and
 # the shims are never reached.
-export PATH="$HOME/.local/bin:$PATH:$HOME/.local/share/mise/shims"
+# ~/go/bin is where `go install` puts its binaries; ~/bin is for scripts of one's own.
+export PATH="$HOME/.local/bin:$HOME/go/bin:$HOME/bin:$PATH:$HOME/.local/share/mise/shims"
 
 # Homebrew's prefix, where the brew formulae live. Deliberately before
 # `mise activate`: brew shellenv prepends its own bin, and the mise paths have
@@ -15,12 +16,16 @@ export PATH="$HOME/.local/bin:$PATH:$HOME/.local/share/mise/shims"
 # pinned in [tools].
 [ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
+# postgresql@15 is keg-only: brew installs it but keeps its binaries (psql, pg_dump)
+# off the PATH.
+[ -d /opt/homebrew/opt/postgresql@15/bin ] && export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"
+
 eval "$(mise activate zsh)"
 
 # Completions. Almost nothing here ships a completion file — each tool prints
 # one from a subcommand instead, and the flag differs per tool. misecompsync
 # knows those flags for 130-odd tools and writes the files; the mise hooks that
-# call it are in the mise config, and the four tools it does not know about are in
+# call it are in the mise config, and the three tools it does not know about are in
 # mise-completions-sync/registry.toml. Nothing is generated at startup — these are two
 # directories of finished files, and they only have to be on fpath before
 # compinit reads it. The second one is where `mise completion zsh --install`
@@ -49,26 +54,39 @@ unset _tf
 
 # oh-my-zsh plugins, sourced as plain files. They are ordinary zsh scripts and
 # need nothing from the framework — no $ZSH, no plugins=(), no oh-my-zsh.sh.
-# The clone they come from is declared in [bootstrap.repos]. Sourced before
-# fzf so that fzf's ctrl-r wins over the vi-mode binding.
-for _plugin in git vi-mode eza; do
+# The clone they come from is declared in [bootstrap.repos].
+for _plugin in git eza; do
   _file="$HOME/.oh-my-zsh/plugins/$_plugin/$_plugin.plugin.zsh"
   [ -r "$_file" ] && source "$_file"
 done
 unset _plugin _file
-
-# Ghostty sends ctrl+[ as the CSI u sequence ESC [ 91;5u, not as a bare ESC
-# (ghostty-org/ghostty#2976). zsh does not know it: the leading ESC drops into
-# vi command mode and the rest is run as vi commands, the final `u` undoing
-# whatever was just typed. Treat the sequence as ESC itself.
-bindkey -M viins '^[[91;5u' vi-cmd-mode
-bindkey -M vicmd '^[[91;5u' vi-cmd-mode
 
 source <(fzf --zsh)
 # zoxide binds `cd` itself rather than the default `z`: cd is what actually gets
 # typed here, so it is the one worth making frecency-aware.
 eval "$(zoxide init zsh --cmd cd)"
 eval "$(starship init zsh)"
+
+# Drop-in replacements for the stock tools. Only the ones that take the same
+# arguments: bat prints plain like cat when piped, btm has nothing to break in
+# scripts. grep, find, sed, curl and du are left alone — rg, fd, sd, xh and dust
+# take different flags, so they stay under their own names. ls is already eza
+# through the plugin above.
+alias cat='bat --paging=never'
+alias top='btm'
+
+# Grey inline suggestion from history while typing; Right arrow or End accepts it.
+# Sourced before the highlighter, which wraps the widgets it defines.
+_as="${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+[ -r "$_as" ] && source "$_as"
+unset _as
+
+# Colors the command line as it is typed. The README of the plugin asks for it to be
+# sourced after everything else that defines widgets, so it comes last but for the
+# untracked file below.
+_hl="${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+[ -r "$_hl" ] && source "$_hl"
+unset _hl
 
 # Machine-local and untracked — tokens and anything else that must not reach a
 # public repo. See "What is still manual" in the README.

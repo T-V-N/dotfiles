@@ -4,7 +4,7 @@
 # mise.toml at the repo root is a symlink back here, for CI: there the repo is
 # a plain project and mise finds its config through that file.
 #
-# Fresh machine:   mise bootstrap --from https://github.com/mokevnin/dotfiles.git --from-dir ~/dotfiles --config-dir home/.config/mise --yes
+# Fresh machine:   mise bootstrap --from https://github.com/T-V-N/dotfiles.git --from-dir ~/dotfiles --config-dir home/.config/mise --yes
 # (over https — there are no ssh keys on a new machine yet; run bootstrap from ~/dotfiles)
 # Already cloned:  mise bootstrap --yes
 
@@ -41,22 +41,17 @@ dotfiles.default_mode = "symlink"
 # process-compose onto [daemons], which is still experimental.
 experimental = true
 
-[settings.ruby]
-compile = false
-
 [tools]
 # languages / runtimes
 go = "latest"
-java = "temurin-25"
-node = "26.8.2"
+node = "latest"
 python = "latest"
-ruby = "latest"
+rust = "latest"
 
 pnpm = "latest"
 
 # cli
 jactionlint = "latest"
-air = "latest"
 ansible = "latest"
 # pipx: and pypi: are the same backend and both install through uv; the old
 # spelling stays because ansible-lint warns about a "broken local setup" on
@@ -70,18 +65,14 @@ bottom = "latest"              # btm, replaces htop
 # waiting for the next manual `mise run upgrade` means running a stale one.
 claude-code = { version = "latest", auto_update = true }
 codex = { version = "latest", auto_update = true }
-copilot-cli = "latest"
-delta = "latest"
-devcontainer-cli = "latest"    # the `devcontainer` binary devcontainers.nvim drives
-difftastic = "latest"          # structural diff, understands syntax
+delta = "latest"                # git pager, wired up in .gitconfig
 docker-cli = "latest"
 docker-compose = "latest"
-duf = "latest"                 # replaces df
 dust = "latest"                # replaces du
 eza = "latest"                 # replaces ls
 fd = "latest"
-fzf = "latest"                 # ctrl-r history search, ctrl-t file picker, alt-c cd
-gdu = "latest"                 # replaces ncdu
+foundry = "latest"             # forge, cast, anvil, chisel
+fzf = "latest"                # ctrl-r history search, ctrl-t file picker, alt-c cd
 gh = "latest"
 gitleaks = "latest"            # secret scan, this repo is public
 glab = "latest"
@@ -92,15 +83,11 @@ golangci-lint = "latest"
 hyperfine = "latest"           # command benchmarks
 helm = "latest"
 jq = "latest"
-just = "latest"
 k9s = "latest"
 kubectl = "latest"
 kubectx = "latest"
 lazydocker = "latest"
 lazygit = "latest"
-mago = "latest"                 # php linter, formatter and analyzer; needs no php of its own
-markdownlint-cli2 = "latest"
-neovim = "latest"
 opencode = "latest"
 overmind = "latest"
 # The supervisor behind `mise daemons`: mise only generates its config and does
@@ -112,15 +99,10 @@ sd = "latest"                   # replaces gnu-sed
 starship = "latest"             # prompt, configured by starship.toml
 shellcheck = "latest"
 stern = "latest"
-stylua = "latest"               # lua formatter, also checks the nvim config in CI
 taplo = "latest"                # lints the toml, see .mise.toml
 tealdeer = "latest"             # provides tldr
 terraform = "latest"
 tokei = "latest"                # code statistics, replaces scc
-# nvim-treesitter shells out to this to compile a parser that has no prebuilt
-# artifact. The brew formula is tree-sitter-cli; in the registry it is the
-# aqua package under the plain name.
-tree-sitter = "latest"
 trivy = "latest"                # see golangci-lint above
 typos = "latest"                # spelling, the repo is english-only
 # The installer behind the pypi: backend (ansible, ansible-lint). mise uses it
@@ -136,6 +118,9 @@ zoxide = "latest"               # smart cd
 # different flag per tool — and this carries the table of those flags so that
 # this repo does not have to. See "The shell" in the README.
 "github:alltuner/mise-completions-sync" = "latest"
+# Solana CLI. Not in the mise registry; the release tarball also carries
+# cargo-build-sbf and the validator, unlike a plain solana binary.
+"github:anza-xyz/agave" = "latest"
 # The yandex-cloud-cli cask works, but it only wraps the vendor install.sh: the
 # plain binary cannot be a `binary` artifact, because it is ad-hoc signed and a
 # quarantined copy is killed by Gatekeeper, and its `uninstall delete:` asks for
@@ -145,13 +130,7 @@ zoxide = "latest"               # smart cd
 # format version_list_url reads — so this resolves "latest" and `mise upgrade`
 # picks new releases up on its own.
 "http:yc" = { version = "latest", url = "https://storage.yandexcloud.net/yandexcloud-yc/release/{{version}}/darwin/arm64/yc", bin = "yc", version_list_url = "https://storage.yandexcloud.net/yandexcloud-yc/release/stable" }
-
-# nvim provider hosts, have to live inside the active node/ruby
-"npm:neovim" = "latest"
-"npm:markdown-toc" = "latest"
-"gem:neovim" = "latest"
 aws-cli = { version = "latest", symlink_bins = "true" }
-"npm:sentry" = "latest"
 yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
 
 # Completions are generated, not tracked. postinstall covers the day-to-day —
@@ -160,13 +139,15 @@ yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
 # misecompsync is installed by [tools] above, so post-tools is the first moment
 # it exists: that run is the full one, and it is also where mise's own _mise
 # comes from. `|| true` because --install refuses to replace a file it did not
-# write, and a completion file is not worth failing a bootstrap over.
+# write, and a completion file is not worth failing a bootstrap over. `mise exec`
+# because this hook runs with the PATH of the shell that started bootstrap, which
+# has neither the shims nor the freshly installed tools.
 [hooks]
 postinstall = "misecompsync --shell zsh --new-only"
 
 [bootstrap.hooks.post-tools]
 description = "Generate zsh completions for mise and the tools"
-run = "mise completion zsh --install || true; misecompsync --shell zsh"
+run = "mise completion zsh --install || true; mise exec -- misecompsync --shell zsh"
 
 # mise cannot install Homebrew itself, and it installs brew:/brew-cask: through
 # brew — so brew has to show up before the packages. NONINTERACTIVE=1 keeps the
@@ -175,7 +156,7 @@ run = "mise completion zsh --install || true; misecompsync --shell zsh"
 description = "Install Homebrew unless it is already there"
 run = 'command -v brew >/dev/null 2>&1 || [ -x /opt/homebrew/bin/brew ] || [ -x /usr/local/bin/brew ] || NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
 
-# Several GUI apps (Slack, Telegram, WhatsApp, Zoom, NordVPN) were installed by
+# Several GUI apps (Telegram, WhatsApp, Zoom) were installed by
 # hand and sit in /Applications without a brew receipt. adopt takes such an
 # existing bundle under management instead of installing over it.
 [bootstrap.brew]
@@ -189,29 +170,42 @@ homebrew_metadata = true
 # mise's own build has self-update disabled ("update mise the same way you
 # installed it"), and that way is brew — so brew is what moves it.
 "brew:mise" = "latest"
+"brew:git" = "latest"                     # the Xcode one lags behind, and old git rejects gpg.format = ssh
 "brew:wget" = "latest"
-"brew:sox" = "latest"
+"brew:zsh-syntax-highlighting" = "latest"  # sourced last in rc.zsh
+"brew:zsh-autosuggestions" = "latest"     # grey history suggestion while typing
+"brew:terminal-notifier" = "latest"       # ~/.claude/notify/notify.sh falls back to it
+"brew:postgresql@15" = "latest"           # not started: brew services start postgresql@15
+"brew:redis" = "latest"                   # not started either: brew services start redis
+"brew:act" = "latest"                     # runs GitHub Actions locally, needs the docker daemon
 "brew:tmux" = "latest"                    # overmind runs the Procfile in a tmux session and does not pull it in
-"brew:git-lfs" = "latest"                 # the lfs filter is set up in .gitconfig
-"brew-cask:ghostty" = "latest"
+"brew-cask:iterm2" = "latest"
 "brew-cask:docker-desktop" = "latest"     # docker-cli is useless without a daemon
-"brew-cask:1password" = "latest"          # op-ssh-sign signs the commits
 "brew-cask:google-chrome" = "latest"
 "brew-cask:visual-studio-code" = "latest"
-"brew-cask:slack" = "latest"
 "brew-cask:telegram" = "latest"
 "brew-cask:whatsapp" = "latest"
 "brew-cask:chatgpt" = "latest"
 "brew-cask:claude" = "latest"
-"brew-cask:obs" = "latest"
-"brew-cask:audacity" = "latest"
+"brew-cask:raycast" = "latest"             # launcher
+"brew-cask:zen" = "latest"                # browser
+"brew-cask:discord" = "latest"
+"brew-cask:viber" = "latest"
+"brew-cask:wechat" = "latest"             # not the App Store build the old machine has
+"brew-cask:voov-meeting" = "latest"       # likewise
+"brew-cask:spotify" = "latest"
+"brew-cask:transmission" = "latest"       # torrents
+"brew-cask:kap" = "latest"                # screen recording to GIF
+"brew-cask:yandex-disk" = "latest"
+"brew-cask:vorssaint" = "latest"
+"brew-cask:jordanbaird-ice" = "latest"    # menu bar manager
+"brew-cask:termius" = "latest"            # ssh client
+"brew-cask:notion" = "latest"
+"brew-cask:anki" = "latest"
 # pkg casks: brew installs them through installer(8), so they ask for a password
 "brew-cask:zoom" = "latest"
-"brew-cask:nordvpn" = "latest"
-"brew-cask:session-manager-plugin" = "latest"  # the aws-cli needs it for `aws ssm start-session`
-"brew-cask:gcloud-cli" = "latest"
 
-# Only the plugin files are used — git, vi-mode and eza are sourced directly by
+# Only the plugin files are used — git and eza are sourced directly by
 # rc.zsh. The framework around them (themes, plugins=(), the updater) is not
 # loaded, so this is a plain clone rather than the installer script. Tracking
 # master is deliberate: the aliases come from upstream and updating them is the
@@ -220,7 +214,6 @@ homebrew_metadata = true
 "~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git", ref = "master", depth = 1 }
 
 [dotfiles]
-"~/.config/nvim" = "~/dotfiles/home/.config/nvim"
 "~/.gitconfig" = "~/dotfiles/home/.gitconfig"
 "~/.config/starship.toml" = "~/dotfiles/home/.config/starship.toml"
 # The whole shell config, ordering included, is one tracked file. ~/.zshrc is
@@ -230,7 +223,14 @@ homebrew_metadata = true
 # [bootstrap.mise_shell_activate] block.
 "~/.config/zsh/rc.zsh" = "~/dotfiles/home/.config/zsh/rc.zsh"
 "~/.zshrc/rc" = { line = 'source ~/.config/zsh/rc.zsh' }
-# The four tools misecompsync's built-in registry does not cover. Not an XDG
+# Copies, not symlinks: Claude Code rewrites settings.json itself (/model, the
+# permissions granted in dialogs), and through a symlink every one of those
+# writes would land in the repo as a change nobody made. The repo keeps the
+# reference file; `mise dot add --changed` pulls edits made here back into it.
+"~/.claude/settings.json" = { mode = "copy" }
+# The script the Stop and Notification hooks in settings.json run.
+"~/.claude/notify/notify.sh" = { mode = "copy" }
+# The three tools misecompsync's built-in registry does not cover. Not an XDG
 # path: the override is read through the dirs crate, which on macOS means
 # ~/Library/Application Support rather than the ~/.local/share the README names.
 "~/Library/Application Support/mise-completions-sync/registry.toml" = "~/dotfiles/home/Library/Application Support/mise-completions-sync/registry.toml"
@@ -244,34 +244,22 @@ builtin = "tool-update"
 login_shell = "zsh"
 
 # The machine's own settings — the one part of it this repo did not describe.
-# Only what was actually changed here by hand is declared: the point is to
-# reproduce this machine, not to impose a taste, so everything still at the macOS
-# default is left undeclared. mise never writes these on its own — `mise
-# bootstrap`, or `mise bootstrap macos defaults apply`, does, and `mise bootstrap
-# macos defaults status` shows what differs. Apply restarts neither Dock nor
-# Finder; `killall Dock` picks the Dock ones up.
+# Only what differs from the macOS default is declared: the point is to reproduce
+# this machine, not to impose a taste, so everything still at the default is left
+# undeclared. mise never writes these on its own — `mise bootstrap`, or `mise
+# bootstrap macos defaults apply`, does, and `mise bootstrap macos defaults status`
+# shows what differs. Apply restarts neither Dock nor Finder; `killall Dock`
+# picks the Dock ones up.
 [bootstrap.macos.dock]
-orientation = "left"                # vertical space is the scarce one on a laptop
 autohide = true
 
-[bootstrap.macos.keyboard]
-automatic_capitalization = false     # the two the friendly section covers
-automatic_spelling_correction = false
-
-# The rest of the same decision — macOS does not get to rewrite what was typed.
-# No friendly keys exist for these four, so they go in as raw NSGlobalDomain.
+# No friendly key exists for this one, so it goes in as a raw NSGlobalDomain.
 [bootstrap.macos.defaults.NSGlobalDomain]
-NSAutomaticQuoteSubstitutionEnabled = false   # "" stay straight, which is what code needs
-NSAutomaticDashSubstitutionEnabled = false    # -- stays two hyphens
-NSAutomaticPeriodSubstitutionEnabled = false  # two spaces are two spaces
-NSAutomaticInlinePredictionEnabled = false
-
-[bootstrap.macos.trackpad]
-tap_to_click = true
+NSAutomaticInlinePredictionEnabled = true
 
 # Screenshots, which the friendly sections above do not cover. `location` is what
-# older macOS read and the two specific keys are what current versions read; all
-# three are set on this machine, so all three are declared. macOS does not create
+# older macOS read and the two specific keys are what current versions read, so
+# all three are declared. macOS does not create
 # the folder — without it a screenshot goes nowhere — hence the directory below.
 [bootstrap.macos.defaults."com.apple.screencapture"]
 location = "~/Downloads/Screenshots"
@@ -312,7 +300,7 @@ run = [
   ''',
   "brew update",
   # -y because a task must not stop for a prompt: this Homebrew asks before
-  # touching casks that carry auto_updates, and 13 of the 14 here do. Plain
+  # touching casks that carry auto_updates, and most of the casks here do. Plain
   # `brew upgrade` already covers those, so there is no separate --cask step and
   # no --greedy — the latter only adds casks pinned to :latest, at the price of
   # re-downloading apps that update themselves.
@@ -379,23 +367,3 @@ description = "glab is authenticated"
 run = "glab auth status"
 hint = "Run `glab auth login`."
 timeout = "10s"
-
-[doctor.checks.ssh-agent]
-description = "ssh keys are served by the 1Password agent"
-run = 'grep -q IdentityAgent "$HOME/.ssh/config"'
-hint = "Point IdentityAgent at the 1Password socket in ~/.ssh/config."
-
-[doctor.checks.commit-signing]
-description = "op-ssh-sign is in place — .gitconfig signs every commit with it"
-run = '[ -x "/Applications/1Password.app/Contents/MacOS/op-ssh-sign" ]'
-hint = "Launch 1Password once and turn on the SSH agent."
-
-[doctor.checks.shell-secrets]
-description = "~/.config/zsh/local.zsh holds the exports that cannot be tracked"
-run = '[ -f "$HOME/.config/zsh/local.zsh" ]'
-hint = "Put CODEX_GITHUB_PERSONAL_ACCESS_TOKEN and YANDEX_TRACKER_MCP_TOKEN there, out of 1Password."
-
-[doctor.checks.npm-tokens]
-description = "~/.npmrc carries the npmjs and npm.pkg.github.com tokens"
-run = 'grep -q _authToken "$HOME/.npmrc"'
-hint = "Copy the tokens out of 1Password into ~/.npmrc."

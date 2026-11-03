@@ -15,6 +15,5 @@ yc = { zsh = "yc completion zsh", bash = "yc completion bash" }
 # has to be the tool name.
 docker-cli = { completion_name = "docker", zsh = "docker completion zsh", bash = "docker completion bash", fish = "docker completion fish" }
 
-# `completions`, not `completion` — both take the shell as a plain argument.
-sentry-cli = "completions"
+# `completions`, not `completion` — it takes the shell as a plain argument.
 taplo = "completions"

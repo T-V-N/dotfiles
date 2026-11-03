@@ -3,10 +3,9 @@
 # Described once so the same thing runs locally and in CI, where the job just
 # calls `mise run lint`.
 [tasks.lint]
-description = "jactionlint, nvim lint, taplo, typos, gitleaks"
+description = "jactionlint, taplo, typos, gitleaks"
 run = [
   "jactionlint",
-  "mise -C home/.config/nvim run lint",
   # lint, not fmt: taplo's formatter wants the trailing comments in this file on
   # its own column, and turning alignment off collapses them to a single space.
   # Neither is the layout here, and the check is for broken toml anyway — this
