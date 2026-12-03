@@ -180,7 +180,7 @@ homebrew_metadata = true
 "brew:redis" = "latest"                   # not started either: brew services start redis
 "brew:act" = "latest"                     # runs GitHub Actions locally, needs the docker daemon
 "brew:tmux" = "latest"                    # overmind runs the Procfile in a tmux session and does not pull it in
-"brew-cask:iterm2" = "latest"
+"brew-cask:ghostty" = "latest"           # terminal; settings in ~/.config/ghostty/config.ghostty
 "brew-cask:docker-desktop" = "latest"     # docker-cli is useless without a daemon
 "brew-cask:google-chrome" = "latest"
 "brew-cask:visual-studio-code" = "latest"
@@ -217,6 +217,7 @@ homebrew_metadata = true
 [dotfiles]
 "~/.gitconfig" = "~/dotfiles/home/.gitconfig"
 "~/.config/starship.toml" = "~/dotfiles/home/.config/starship.toml"
+"~/.config/ghostty/config.ghostty" = "~/dotfiles/home/.config/ghostty/config.ghostty"
 # The whole shell config, ordering included, is one tracked file. ~/.zshrc is
 # reduced to the single line that sources it — mise creates the file if it does
 # not exist, so nothing else has to put a .zshrc on a fresh machine. `mise

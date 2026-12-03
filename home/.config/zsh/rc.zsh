@@ -61,6 +61,16 @@ for _plugin in git eza; do
 done
 unset _plugin _file
 
+# The name of a directory is enough to enter it: `..`, `src/`. oh-my-zsh's own lib
+# used to turn this on, and the plugins above do not. A command of the same name wins.
+setopt auto_cd
+
+# oh-my-zsh's lib also raised the history limits. Without this /etc/zshrc applies:
+# SAVEHIST=1000, and zsh cuts the file down to that when a shell exits.
+HISTSIZE=50000
+SAVEHIST=50000
+setopt extended_history
+
 source <(fzf --zsh)
 # zoxide binds `cd` itself rather than the default `z`: cd is what actually gets
 # typed here, so it is the one worth making frecency-aware.

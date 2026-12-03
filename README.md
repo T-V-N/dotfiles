@@ -63,7 +63,7 @@ What happens, in order:
 | `[bootstrap.packages]` | brew formulae and casks, GUI apps included. `docker-desktop` and `zoom` need sudo. Run without the Makefile they ask for the password in the middle of the run, and mise's progress display hides the prompt: if the spinner sits on one of them, that is what it is waiting for. Type the password blind and press Enter |
 | `[bootstrap.directories]` | creates `~/Downloads/Screenshots`, the folder the screenshot preference below points at. macOS does not create it, and a screenshot taken into a missing folder goes nowhere |
 | `[bootstrap.repos]` | clones oh-my-zsh — only its plugin files are used |
-| `[dotfiles]` | symlinks `~/.gitconfig`, `~/.config/starship.toml`, `~/.config/zsh/rc.zsh` and the completions registry, copies `~/.claude/settings.json` and `~/.claude/notify/notify.sh`, and adds the line to `.zshrc` that sources `rc.zsh` |
+| `[dotfiles]` | symlinks `~/.gitconfig`, `~/.config/starship.toml`, `~/.config/ghostty/config.ghostty`, `~/.config/zsh/rc.zsh` and the completions registry, copies `~/.claude/settings.json` and `~/.claude/notify/notify.sh`, and adds the line to `.zshrc` that sources `rc.zsh` |
 | `[bootstrap.user]` | login shell set to `/bin/zsh`. macOS has shipped zsh as the default since Catalina, so on a stock mac this is already true and nothing happens — the line is here to state it, not to change it |
 | `[bootstrap.macos]` | the preferences that differ from the macOS default: Dock hidden, inline text prediction on, screenshots into `~/Downloads/Screenshots`. Only these — anything still at the macOS default is deliberately not declared. Neither Dock nor Finder is restarted, so `killall Dock` afterwards |
 | `mise install` | the whole toolset, `yc` included. The longest part |
@@ -133,7 +133,7 @@ how to use it is in [`TOOLS.md`](TOOLS.md).
 | Group | Packages |
 |---|---|
 | Formulae | `mise`, `git`, `wget`, `tmux`, `act`, `postgresql@15`, `redis`, `terminal-notifier`, `zsh-autosuggestions`, `zsh-syntax-highlighting` |
-| Development | `iterm2`, `docker-desktop`, `visual-studio-code`, `termius` |
+| Development | `ghostty`, `docker-desktop`, `visual-studio-code`, `termius` |
 | Browsers | `google-chrome`, `zen` |
 | AI | `chatgpt`, `claude` |
 | Messengers and calls | `telegram`, `whatsapp`, `discord`, `viber`, `wechat`, `voov-meeting`, `zoom` |
@@ -246,7 +246,7 @@ directories on `fpath` before `compinit`: the one misecompsync writes and
 | `[tools]` | Languages and CLI utilities. Backends: registry, `pipx:`, `github:`, `http:` |
 | `[bootstrap.packages]` | System packages and GUI apps. `brew:`/`brew-cask:` are installed by mise through Homebrew itself |
 | `[bootstrap.repos]` | The oh-my-zsh clone, for its plugin files |
-| `[dotfiles]` | Symlinks (`~/.gitconfig`, `~/.config/starship.toml`, `~/.config/zsh/rc.zsh`, the completions registry), copies (`~/.claude/settings.json`, `~/.claude/notify/notify.sh`) and the single `source` line in `.zshrc` |
+| `[dotfiles]` | Symlinks (`~/.gitconfig`, `~/.config/starship.toml`, `~/.config/ghostty/config.ghostty`, `~/.config/zsh/rc.zsh`, the completions registry), copies (`~/.claude/settings.json`, `~/.claude/notify/notify.sh`) and the single `source` line in `.zshrc` |
 | `[bootstrap.user]` | Login shell |
 | `[bootstrap.hooks.pre-packages]` | Installs Homebrew on macOS before the `brew:` packages |
 | `[doctor.checks.*]` | Probes for the accounts the repo cannot install — run by `mise doctor project` |

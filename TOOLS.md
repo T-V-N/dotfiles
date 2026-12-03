@@ -303,7 +303,7 @@
 
 | Приложение | Для чего |
 |---|---|
-| `iterm2` | терминал |
+| `ghostty` | терминал: быстрый, настройки в одном текстовом файле `~/.config/ghostty/config.ghostty` |
 | `docker-desktop` | движок Docker, без него `docker-cli` и `act` не работают |
 | `visual-studio-code` | редактор |
 | `termius` | ssh-клиент с интерфейсом |

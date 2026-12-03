@@ -28,6 +28,7 @@
 |---|---|
 | `cd папка` | `zoxide`: учит вас. После нескольких заходов `cd dotfiles` прыгает в `~/dotfiles` из любого места, достаточно части имени |
 | `cdi` | то же, но с интерактивным выбором из списка (fzf) |
+| `..`, `src/` | переход без `cd`: достаточно имени папки |
 | `ls`, `ll`, `la` | `eza`: цвета и git-статус файлов |
 | `git diff`, `git log -p`, `git show` | вывод через `delta`: подсветка и навигация по `n` / `N` |
 | `Ctrl-R` | поиск по истории команд через fzf, печатаете часть команды |
@@ -40,10 +41,10 @@
 | `Tab` | автодополнение для команд и флагов почти всех тулов |
 
 Заметки:
-- На Mac `Ctrl` это Control (не Command), а `Alt` это Option. `Option-C` по умолчанию
-  печатает `ç`. Можно нажать `Esc`, затем `C`, либо включить Option как Alt: в iTerm
-  Settings → Profiles → Keys → Left Option key → `Esc+`, в Terminal.app Settings → Profiles →
-  Keyboard → Use Option as Meta key.
+- На Mac `Ctrl` это Control (не Command), а `Alt` это Option. В Ghostty левый Option уже
+  работает как Alt (настроено в `~/.config/ghostty/config.ghostty`), правый по-прежнему
+  печатает символы вроде `ç`. В другом терминале можно нажать `Esc`, затем `C`, либо в
+  Terminal.app включить Settings → Profiles → Keyboard → Use Option as Meta key.
 - `**` и `Tab` открывают выбор через fzf прямо в команде: `bat src/**`, затем `Tab`.
 - Vi-режим убран. `Esc` в командной строке ничего не переключает.
 

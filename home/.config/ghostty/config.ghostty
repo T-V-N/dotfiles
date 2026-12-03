@@ -1,0 +1,11 @@
+# Ghostty reads this from ~/.config/ghostty/config.ghostty, a symlink into the repo.
+# Everything not set here keeps Ghostty's default: `ghostty +show-config --default --docs`.
+
+# Left Option is Alt, so fzf's Alt-C works. Ghostty only does this by itself on a US
+# layout; with a Russian one Option-C would print ç. Right Option still types symbols.
+macos-option-as-alt = left
+
+# Over ssh: install Ghostty's terminfo on the server, falling back to xterm-256color.
+# Without it remote programs fail on the unknown TERM=xterm-ghostty. The rest are
+# Ghostty's defaults, spelled out because this setting replaces the whole list.
+shell-integration-features = cursor,no-sudo,title,ssh-env,ssh-terminfo,path
